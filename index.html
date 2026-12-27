@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EIM-1 Playground</title>
+<style>body{font-family:sans-serif;background:#111;color:#fff;padding:16px} #chat{height:60vh;overflow:auto;border:1px solid #333;padding:10px;border-radius:12px} input,button{padding:12px;border-radius:10px;border:none} input{width:70%} button{background:#6c5ce7;color:#fff}</style></head>
+<body>
+<h2>⚡️ EIM-1 Playground</h2>
+<input id="key" type="password" placeholder="Paste Groq API key">
+<button onclick="saveKey()">Save Key</button>
+<div id="chat"></div><br>
+<input id="msg" placeholder="Test your AI...">
+<button onclick="send()">Send</button>
+<script>
+let history=[{role:"system",content:"You are EIM-1, a fun personal AI assistant."}];
+key.value=localStorage.getItem("groqKey")||"";
+function saveKey(){localStorage.setItem("groqKey",key.value);alert("Saved in your browser only")}
+function add(who,text){chat.innerHTML+=`<p><b>${who}:</b> ${text}</p>`;chat.scrollTop=chat.scrollHeight}
+async function send(){
+  let text=msg.value; if(!text)return; msg.value=""; add("You",text);
+  history.push({role:"user",content:text});
+  let r=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+localStorage.getItem("groqKey")},
+    body:JSON.stringify({model:"llama-3.3-70b-versatile",messages:history})
+  });
+  let data=await r.json();
+  let reply=data.choices?.[0]?.message?.content||JSON.stringify(data);
+  add("EIM-1",reply); history.push({role:"assistant",content:reply});
+}
+</script></body></html>
